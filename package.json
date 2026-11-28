@@ -1,0 +1,39 @@
+{
+  "name": "brrrains-src",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Evolution sandbox: tiny neural-network creatures eat, hunt, mate and evolve in your browser. Plugin-everything architecture; LLM/human minds included.",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dbg": "node dbg.mjs",
+    "docs:check": "node scripts/check-doc-links.mjs",
+    "serve": "npx --yes serve -l 8123 .",
+    "test": "node --test --test-force-exit tests/browser/*.test.js tests/server/*.test.js tests/debug/*.test.js",
+    "check": "node --experimental-default-type=module --check src/kernel.js && node --experimental-default-type=module --check src/main.js && node --experimental-default-type=module --check server.js && node --experimental-default-type=module --check dbg.mjs && node --experimental-default-type=module --check scripts/check-doc-links.mjs && for f in src/core/*.js src/plugins/*.js src/ui/*.js src/llm-*.js src/debug/*.js tests/server/*.test.js tests/debug/*.test.js; do node --experimental-default-type=module --check \"$f\" || exit 1; done && echo ALL-SYNTAX-OK # jsx layers are gated by vite build (ci)",
+    "src": "python3 -m http.server 8123",
+    "sanctuary:dev": "vite",
+    "sanctuary:build": "vite build",
+    "test:coverage": "node --test --test-force-exit --experimental-test-coverage tests/browser/*.test.js tests/server/*.test.js tests/debug/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@radix-ui/react-select": "^2.4.1",
+    "@radix-ui/react-slot": "^1.5.0",
+    "@radix-ui/react-tooltip": "^1.4.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.2.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.70.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.6"
+  }
+}

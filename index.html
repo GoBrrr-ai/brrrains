@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brrrains — evolution sandbox</title>
+  <meta name="description" content="A plugin-everything evolution sandbox: tiny neural networks eat, hunt, mate and evolve live in your browser. Plug in LLMs, scripts — or yourself." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+  <link rel="stylesheet" href="./src/ui.css" />
+</head>
+<body>
+  <!-- boot: the plugin manifest, materialising -->
+  <div id="boot">
+    <div class="boot-card">
+      <div class="boot-logo"><img src="src/img/brrrains_typo_transparent_white.png" alt="brrrains" style="height:30px;vertical-align:middle"></div>
+      <div class="boot-sub">assembling the harness — everything is a plugin</div>
+      <div class="boot-meter"><div id="boot-fill"></div></div>
+      <div id="boot-status">waking the kernel…</div>
+      <div class="boot-hint">a living world is loading — <b>click any creature</b> to read its mind · <b>space</b> pauses</div>
+    </div>
+  </div>
+
+  <!-- the world -->
+  <canvas id="stage" tabindex="-1"></canvas>
+
+  <!-- chrome (populated by plugins) -->
+  <header id="hud"></header>
+  <div id="toolbar"></div>
+  <nav id="tabs"></nav>
+  <aside id="panel"></aside>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

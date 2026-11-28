@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The src itself
+    url: https://github.com/GoBrrr-ai/brrrains#readme
+    about: README, features, the plugin architecture, the rules of life.
+  - name: Architecture & plugin contract
+    url: https://github.com/GoBrrr-ai/brrrains/blob/main/docs/ARCHITECTURE.md
+    about: Read before proposing kernel changes.

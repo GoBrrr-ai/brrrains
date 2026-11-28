@@ -1,0 +1,30 @@
+Brrrains — NOTICE
+===============
+
+Brrrains is original code under the MIT license (see LICENSE), with gratitude to:
+
+Inspiration (ideas, not code)
+-----------------------------
+- The "everything is a plugin" harness philosophy and Cordis
+  (spatiotemporal composability) — DeepSeek's agent-harness work, via
+  K. H.'s "DeepSeek Harness Explained" (Medium, 2026). The kernel contract in
+  game/kernel.js is a game-sized homage: temporal + spatial composability,
+  visible = logged.
+- The Jev / structured-decisions ecosystem (TypeSafe System One, vLLM
+  Structured Decisions Models, OpenAI Decisions API) — the wire dialects spoken
+  by game/core/decision.js. Unmodified, spoken over HTTP; nothing bundled.
+- Repository hygiene patterns after GoBrrr-ai/mjolnir (community files,
+  citation metadata, claims-with-receipts README ethos).
+- Conway's Game of Life and the artificial-life canon for the reminder that
+  emergence is the cheapest graphics engine.
+
+The Python ancestor
+-------------------
+The original PyTorch/Pygame prototype (src/, pyproject.toml, uv.lock) was retired
+in favour of the browser game — the git history (pre `chore: purge pygame era`)
+keeps the full ancestry; nothing is bundled.
+
+Trademarks & emoji
+------------------
+"Brrrains" is this project's name; all emojis used are Unicode code points drawn
+by your OS font. No mascot was harmed.

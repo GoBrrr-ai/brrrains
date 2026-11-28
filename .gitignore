@@ -1,0 +1,26 @@
+# node / browser session
+node_modules/
+.playwright-mcp/
+audit/
+*.log
+.DS_Store
+.ruff_cache/
+
+# sanctuary database (server-side state, never committed — AGENTS rule 7)
+emojai.db*
+brrrains.db*
+*.db-shm
+*.db-wal
+:memory:
+
+# sanctuary snapshots — db binaries, never committed
+task/review/*.db
+
+# the working wiki/review layer — local-only by design (the git history keeps it)
+task/
+
+# the glia gif pipeline — local-only tooling (temporary, regenerates the mascot gif)
+docs/img/glia-wave.gif
+scripts/glia-gif.mjs
+scripts/glia-codec.mjs
+glia-trace.txt

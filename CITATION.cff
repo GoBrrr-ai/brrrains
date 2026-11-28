@@ -1,0 +1,24 @@
+# CFF — citation metadata for the whole game (GitHub renders this on the sidebar)
+
+cff-version: 1.2.0
+message: If you use Brrrains or its evolution-harness patterns, cite the repo.
+title: Brrrains — a plugin-everything evolution sandbox
+authors:
+  - alias: the Brrrains contributors
+version: 2.1.0
+date-released: "2026-11-24"
+license: MIT
+repository-code: "https://github.com/GoBrrr-ai/brrrains"
+abstract: >-
+  A browser-based artificial-life sandbox in which tiny neural-network creatures
+  eat, hunt, and reproduce under energy economics; every subsystem, including the
+  minds (evolved nets, LLM and JEV decision-model drivers, human possession), is a
+  runtime-composable plugin over a kernel guaranteeing temporal and spatial
+  composability with an append-only event ledger.
+keywords:
+  - artificial-life
+  - evolution
+  - neural-networks
+  - agents
+  - plugin-architecture
+  - decision-models

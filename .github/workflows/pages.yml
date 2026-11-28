@@ -1,0 +1,45 @@
+# Deploy the site to GitHub Pages on every push to main.
+# The repo IS the artifact: static game + prebuilt sanctuary (pages/dist, committed).
+# We rebuild here anyway so dist is never stale, and prune devDeps before upload.
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Rebuild the sanctuary (never serve a stale dist)
+        run: npm run sanctuary:build
+      - name: Sanity — the entrypoints exist
+        run: test -f index.html && test -f src/main.js && test -f pages/dist/index.html
+      - name: Prune devDependencies from the artifact
+        run: rm -rf node_modules .playwright-mcp
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

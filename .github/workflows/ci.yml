@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main, v2]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Syntax-check every game module (zero-dep layer)
+        run: npm run check
+      - name: Unit + headless ecosystem + API tests
+        run: npm test
+      - name: Docs link integrity
+        run: npm run docs:check
+      - name: Sanctuary builds (React layer)
+        run: npm run sanctuary:build
+      - name: Committed dist is fresh (no drift)
+        run: |
+          git diff --exit-code -- pages/dist || {
+            echo '::error::pages/dist is stale — run `npm run sanctuary:build` and commit'
+            exit 1
+          }

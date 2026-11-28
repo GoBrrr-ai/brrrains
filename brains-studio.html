@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BRRRAINS·Studio</title>
+<style>
+  :root { --acc:#e5533d; --mut:#697079; }
+  html,body { height:100%; }
+  body { margin:0; background:#191c21; color:#8b8f98; font:13px ui-monospace,Menlo,monospace; display:flex; overflow:hidden; }
+  main { flex:1; min-width:0; display:flex; flex-direction:column; height:100vh; }
+  aside { width:330px; border-left:1px solid #2a2f36; padding:12px 14px; box-sizing:border-box; overflow-y:auto; }
+  .bar { display:flex; gap:18px; align-items:center; padding:10px 14px; color:#aab1bb; flex-wrap:wrap; }
+  .bar b { color:#d8dce2; } .bar input[type=range]{width:150px;vertical-align:middle}
+  #wrap { flex:.8 1 0; min-height:240px; position:relative; }
+  #world { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #stagesWrap { flex:1.5 1 0; min-height:300px; position:relative; margin:6px 14px 10px; }
+  #stages { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  h1 { font-size:15px; color:#d8dce2; margin:4px 0 10px; }
+  small { color:var(--mut); display:block; margin:2px 0 10px; line-height:1.5; }
+  #genes .row, #state .row { display:grid; grid-template-columns:86px 1fr 44px; gap:8px; align-items:center; margin:3px 0; }
+  #genes input[type=range], #state input[type=range]{width:100%}
+  #genes .row span:last-child, #state .row span:last-child{color:#c8cdd4;text-align:right}
+  .brand { color:#fff; font-weight:700; font-size:14px; letter-spacing:.5px; }
+  .brand i { color:var(--acc); font-style:normal; padding:0 3px; }
+  .mut { color:var(--mut); }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  button { background:#22262c;border:1px solid #333941;color:#c8cdd4;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer }
+  button:hover{border-color:#4a525c}
+  button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+  @media (max-width:900px){
+    body{flex-direction:column;overflow:auto}
+    main{height:auto}
+    #wrap{flex:none;height:46vh;min-height:300px}
+    #stagesWrap{flex:none;height:75vh;min-height:420px}
+    aside{width:100%;border-left:none;border-top:1px solid #2a2f36;max-height:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <span class="brand">BRRRAINS<i>·</i>Studio</span>
+    <span class="mut">the skin's bench — one contract: dest <code>170×160</code> · feet <code>(85,140)</code> · <code>live()</code> marks</span>
+    <label>creatures <input id="cnt" type="range" min="50" max="4000" step="50" value="600"> <b id="cntv">600</b></label>
+    <span>FPS <b id="fps">–</b></span><span>sprites cached <b id="spr">0</b></span>
+    <button id="fs" title="full-screen (f)">⛶ full-screen</button>
+  </div>
+  <div id="wrap"><canvas id="world"></canvas></div>
+  <div id="stagesWrap"><canvas id="stages"></canvas></div>
+</main>
+<aside>
+  <h1>the genome bench</h1>
+  <canvas id="prev" width="320" height="300" style="width:100%;max-width:320px"></canvas>
+  <small>four iso directions, six walk frames — the identical <code>sprite()</code>/<code>live()</code> path the game eye runs. every slider re-snaps through <code>normal()</code>, the same gate the bridge passes plans through.</small>
+  <h1 style="margin-top:14px">the sim state — the live layer's dials</h1>
+  <div id="state">
+    <div class="row"><span>mood</span><input id="st-mood" type="range" min="-1" max="1" step="0.05" value="0.6"><span id="st-moodv">0.6</span></div>
+    <div class="row"><span>sleeping</span><label style="display:flex;gap:6px;align-items:center"><input id="st-sleep" type="checkbox"><span style="color:#c8cdd4">lids closed</span></label><span></span></div>
+    <div class="row"><span>carrying</span><select id="carry" style="background:#22262c;color:#c8cdd4;border:1px solid #333941;border-radius:5px;padding:3px 6px;font:inherit">
+      <option value="">nothing</option><option value="fruit">fruit</option><option value="stone">stone</option><option value="seed">seed</option><option value="berry">berry</option>
+    </select><span></span></div>
+  </div>
+  <div id="genes"></div>
+  <div class="btns">
+    <button data-p="biped">biped</button><button data-p="quad">quad</button><button data-p="spider">spider</button><button data-p="hopper">hopper</button>
+    <button id="rnd">randomize</button><button id="mut">mutate</button>
+  </div>
+  <button class="p" id="seed" style="width:100%">populate the world from this genome</button>
+</aside>
+<script type="module">
+import { brainsprite as B } from '/src/ui/brainsprite.js';
+const $ = s => document.querySelector(s);
+
+/* ─── the editor: one working plan, slider per GENES channel ─── */
+let P = B.normal({ hue:350, sat:70, light:83, arms:2, seed:7, eyes:2, eyeSize:1.2, teeth:1, legLen:1 });
+const rowsBox = $('#genes');
+for (const k in B.GENES) {
+  const [a,b,s,label] = B.GENES[k], r = document.createElement('div');
+  r.className = 'row';
+  r.innerHTML = `<span>${label}</span><input type="range" min="${a}" max="${b}" step="${s}" data-k="${k}" value="${P[k]}"><span>${P[k]}</span>`;
+  rowsBox.appendChild(r);
+}
+function syncUI(){ rowsBox.querySelectorAll('input').forEach(i => { i.value = P[i.dataset.k]; i.nextElementSibling.textContent = P[i.dataset.k]; }); }
+function retune(fn){ P = B.normal(fn(P)); syncUI(); drawGrid(); }
+rowsBox.addEventListener('input', e => {
+  const k = e.target.dataset.k; if (!k) return;
+  P[k] = +e.target.value; P = B.normal(P);
+  e.target.nextElementSibling.textContent = P[k];
+  drawGrid();
+});
+const PRESETS = {
+  biped:  { legs:2, arms:2, eyes:2, legLen:1,   legThick:1,   armLen:1 },
+  quad:   { legs:4, arms:0, eyes:2, legLen:.8,  legThick:1.1 },
+  spider: { legs:8, arms:0, eyes:4, legLen:1.2, legThick:.7,  eyeSize:.7 },
+  hopper: { legs:2, arms:2, eyes:1, legLen:.5,  legThick:.9,  armLen:.6, eyeSize:1.4 },
+};
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => retune(P => ({ ...P, ...PRESETS[b.dataset.p] })));
+$('#rnd').onclick = () => retune(P => { const o = {}; for (const k in B.GENES) { const [a,b2] = B.GENES[k]; o[k] = a + Math.random()*(b2-a); } return o; });
+$('#mut').onclick = () => retune(P => { const o = {}; for (const k in B.GENES) { const [a,b2] = B.GENES[k]; o[k] = P[k] + (Math.random()*2-1)*(b2-a)*.18; } return o; });
+
+/* ─── the stage matrix — every stage of the skin, the game's own contract ───
+   bitmap dest-box 170×160 · feet (85,140) · then translate(feet)+scale and live(). */
+const COLS = 6;
+const grid = $('#stages');
+const gg = grid.getContext('2d');
+let CW=168, CH=190, S=.82, VW=1032, VH=950, DPR=1;
+function fitGrid(){ // the geometry follows the box — full-bleed at any resolution, no scroll
+  VW=grid.clientWidth||1032; VH=grid.clientHeight||940;
+  DPR=window.devicePixelRatio||1;
+  const RH=Math.max(96,Math.floor(VH/5));
+  CW=Math.min(Math.floor((VW-28)/COLS), Math.floor(RH*1.35));
+  CH=RH;
+  S=Math.max(.25,Math.min(1.05,(CW-26)/170,(RH-46)/160));
+  grid.width=Math.round(VW*DPR); grid.height=Math.round(VH*DPR);
+  gg.setTransform(DPR,0,0,DPR,0,0);
+}
+const VIEWLAB = ['SE front','SW front','NW back','NE back'];
+function cell(x, y, w, h, c) {
+  const feetX = x+w/2, feetY = y+h-14;
+  const spr = B.sprite(P, c.view, c.frame, 1, c.age);
+  gg.drawImage(spr, feetX-85*S, feetY-140*S, 170*S, 160*S);
+  const A = B.anchors(P, c.view, c.age, c.frame);
+  gg.save(); gg.translate(feetX, feetY); gg.scale(S, S);
+  B.live(gg, P, A, c.st, 1);
+  gg.restore();
+  gg.fillStyle = '#697079'; gg.font = '10px ui-monospace,monospace'; gg.textAlign = 'center';
+  gg.fillText(c.sub ?? '', x+w/2, y+h-3);
+}
+function drawGrid() {
+  fitGrid();
+  const blank = n => Array.from({length:n}, () => null);
+  const rows = [
+    { label:'mood × fangs — the grin bends, the corners hold', cells:
+      [-1,-.5,.25,.6,1].map(m => ({ view:0, frame:0, age:1, st:{mood:m}, sub:`mood ${m}` })).concat(blank(1)) },
+    { label:'the states — sleep lids · the carried goods ride the −x hand', cells: [
+      { view:0, frame:0, age:1, st:{mood:.2, sleeping:1},  sub:'sleeping' },
+      { view:0, frame:0, age:1, st:{mood:.7, carry:'fruit'}, sub:'carry fruit' },
+      { view:0, frame:0, age:1, st:{mood:-.4, carry:'stone'}, sub:'carry stone' },
+      { view:0, frame:0, age:1, st:{mood:.1, carry:'seed'},  sub:'carry seed' },
+      { view:0, frame:0, age:1, st:{mood:.8, carry:'berry'}, sub:'carry berry' } ].concat(blank(1)) },
+    { label:'the four views — mirror law: near flank on top (back reversed)', cells:
+      [0,1,2,3].map(v => ({ view:v, frame:0, age:1, st:{mood:.5}, sub:VIEWLAB[v] })).concat(blank(2)) },
+    { label:'the walk cycle — six poses, the gait the game runs', cells:
+      [0,1,2,3,4,5].map(f => ({ view:0, frame:f, age:1, st:{mood:.4}, sub:`frame ${f}` })) },
+    { label:'the ages — baby big-head · adult · elder (baked years)', cells:
+      [.08,.5,.92].map(a => ({ view:0, frame:0, age:a, st:{mood:.3}, sub:`age ${a} → ${B.ageBand(a)}` })).concat(blank(3)) },
+  ];
+  gg.fillStyle = '#1d2126'; gg.fillRect(0,0,VW,VH);
+  gg.textAlign = 'left';
+  const RH = VH/5;
+  rows.forEach((row,r) => {
+    const y = r*RH;
+    gg.fillStyle = '#aab1bb'; gg.font = '11px ui-monospace,monospace';
+    gg.fillText(row.label, 12, y+18);
+    row.cells.forEach((c,i) => c && cell(12 + i*CW, y+20, CW, RH-28, c));
+  });
+}
+
+/* ─── the sim state — what the live layer expresses on the preview ─── */
+const ST = { mood:.6, sleeping:false, carry:'' };
+$('#st-mood').oninput = e => { ST.mood = +e.target.value; $('#st-moodv').textContent = ST.mood.toFixed(2); };
+$('#st-sleep').onchange = e => { ST.sleeping = e.target.checked; };
+$('#carry').onchange = e => { ST.carry = e.target.value; };
+
+/* ─── the preview: four views walking, the live layer ON ─── */
+const pv = $('#prev'), px = pv.getContext('2d');
+function drawPreview(t) {
+  const f = (t/130|0) % B.FRAMES;
+  px.fillStyle = '#22262c'; px.fillRect(0,0,320,300);
+  for (let v = 0; v < 4; v++) {
+    const cx = 40 + (v%2)*160, cy = 105 + (v>>1)*128, k = .62;
+    const spr = B.sprite(P, v, f, 1, 1);
+    px.fillStyle = 'rgba(128,128,128,.18)'; px.beginPath(); px.ellipse(cx,cy,26,9,0,0,6.2832); px.fill();
+    px.drawImage(spr, cx-85*k, cy-140*k, 170*k, 160*k);
+    const A = B.anchors(P, v, 1, f);
+    px.save(); px.translate(cx,cy); px.scale(k,k);
+    B.live(px, P, A, { mood:ST.mood, sleeping:ST.sleeping, carry:ST.carry }, 1);
+    px.restore();
+    px.fillStyle = 'rgba(160,166,173,.9)'; px.font = '10px ui-monospace,monospace'; px.textAlign='center';
+    px.fillText(VIEWLAB[v], cx, cy+18);
+  }
+}
+
+/* ─── the stress world — the fps bench, module contract throughout ─── */
+const N=28, TW=44, TH=22, BH=12, DIRS=[[1,0,0],[0,1,1],[-1,0,2],[0,-1,3]];
+const cv=$('#world'), cx=cv.getContext('2d');
+const TWID=N*TW+8, THEI=N*TH+BH+8;
+const terr=document.createElement('canvas'); terr.width=TWID; terr.height=THEI;
+(()=>{ // the iso diamond field — procedural, seedlocked
+  const t=terr.getContext('2d'),ox=TWID/2,oy=4,r=(s=>()=>((s=Math.imul(s^s>>>15,s|1)+0x6D2B79F5|0),((s^s>>>7)>>>0)/4294967296))(5);
+  const dia=(x,y,c)=>{const sx=ox+(x-y)*TW/2,sy=oy+(x+y)*TH/2;t.fillStyle=c;t.beginPath();t.moveTo(sx,sy);t.lineTo(sx+TW/2,sy+TH/2);t.lineTo(sx,sy+TH);t.lineTo(sx-TW/2,sy+TH/2);t.closePath();t.fill();return[sx,sy]};
+  for(let s=0;s<2*N-1;s++)for(let x=0;x<N;x++){
+    const y=s-x;if(y<0||y>=N)continue;
+    const j=r()*8|0,[sx,sy]=dia(x,y,`hsl(${96+j} 30% ${(x+y)%2?38:35}%)`);
+    if(x===N-1){t.fillStyle='#3a4038';edge(t,sx,sy,1)}
+    if(y===N-1){t.fillStyle='#454c42';edge(t,sx,sy,-1)}
+  }
+  function edge(t,sx,sy,s){t.beginPath();t.moveTo(sx+s*TW/2,sy+TH/2);t.lineTo(sx,sy+TH);t.lineTo(sx,sy+TH+BH);t.lineTo(sx+s*TW/2,sy+TH/2+BH);t.closePath();t.fill()}
+})();
+
+let crowd=[],pool=[],SC=1,OX=0,OY=0;
+function fit(){
+  const w=cv.parentElement,dpr=window.devicePixelRatio||1;
+  cv.width=w.clientWidth*dpr;cv.height=w.clientHeight*dpr;
+  SC=Math.min(cv.width/TWID,cv.height/THEI)*.96;
+  OX=(cv.width-TWID*SC)/2;OY=(cv.height-THEI*SC)/2;
+}
+function spawn(n){
+  while(crowd.length>n)crowd.pop();
+  while(crowd.length<n)crowd.push({x:Math.random()*N|0,y:Math.random()*N|0,dx:0,dy:0,p:1,v:0,sp:1+Math.random()*1.6,ph:Math.random()*6,g:pool[crowd.length%pool.length]});
+}
+function populate(){
+  pool=[P];for(let i=1;i<40;i++){const o={};for(const k in B.GENES){const[a,b2]=B.GENES[k];o[k]=P[k]+(Math.random()*2-1)*(b2-a)*.3}pool.push(B.normal(o));}
+  B.flush();spawn(+$('#cnt').value);
+}
+function step(c,dt){
+  c.p+=c.sp*dt;
+  if(c.p>=1){
+    c.x+=c.dx;c.y+=c.dy;c.p=0;
+    const ok=d=>{const nx=c.x+d[0],ny=c.y+d[1];return nx>=0&&ny>=0&&nx<N&&ny<N};
+    let d=DIRS.find(e=>e[0]===c.dx&&e[1]===c.dy&&(c.dx||c.dy));
+    if(!d||!ok(d)||Math.random()<.3){const v=DIRS.filter(ok);d=v[Math.random()*v.length|0]}
+    if(Math.random()<.06){c.dx=c.dy=0;c.p=-Math.random()*1.5}else{c.dx=d[0];c.dy=d[1];c.v=d[2]}
+  }
+}
+let last=performance.now(),fps=60,tick=0;
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;if(dt>0)fps+=(1/dt-fps)*.05;
+  for(const c of crowd){
+    step(c,dt);
+    const m=c.p>0&&(c.dx||c.dy);c.ph+=m?dt*c.sp*4:0;
+    c.px=c.x+(m?c.dx*c.p:0);c.py=c.y+(m?c.dy*c.p:0);c.d=c.px+c.py;
+  }
+  crowd.sort((a,b)=>a.d-b.d);
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
+  cx.drawImage(terr,OX,OY,TWID*SC,THEI*SC);
+  for(const c of crowd){
+    const moving=c.px!==c.x||c.py!==c.y,f=moving?(c.ph|0)%B.FRAMES:0;
+    const K=.42*SC*(c.g.size??1),tier=K>1.1?1:0;
+    const spr=B.sprite(c.g,c.v,f,tier,1);
+    const sx=OX+(TWID/2+(c.px-c.py)*TW/2)*SC,sy=OY+(4+(c.px+c.py+1)*TH/2)*SC;
+    cx.drawImage(spr,Math.round(sx-85*K),Math.round(sy-140*K),Math.round(170*K),Math.round(160*K));
+  }
+  drawPreview(t);
+  if(++tick%20===0){$('#fps').textContent=fps.toFixed(0);$('#spr').textContent=B.stats().entries;}
+  requestAnimationFrame(loop);
+}
+$('#cnt').oninput=e=>{$('#cntv').textContent=e.target.value;spawn(+e.target.value)};
+$('#seed').onclick=populate;
+/* full-screen — the whole studio; the resize listener re-fits both canvases */
+const fsBtn=$('#fs');
+function toggleFS(){
+  if(document.fullscreenElement) document.exitFullscreen?.();
+  else document.documentElement.requestFullscreen?.().catch?.(()=>{});
+}
+fsBtn.onclick=toggleFS;
+addEventListener('keydown',e=>{ if(e.key==='f'&&!/input|textarea/i.test(e.target?.tagName??'')) toggleFS(); });
+document.addEventListener('fullscreenchange',()=>{ fsBtn.textContent=document.fullscreenElement?'⤢ exit':'⛶ full-screen'; fit(); drawGrid(); });
+addEventListener('resize',()=>{fit();drawGrid();});
+fit();drawGrid();populate();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

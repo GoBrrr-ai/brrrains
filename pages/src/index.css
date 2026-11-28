@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Brrrains dark-glass — the game's palette as tokens (src/ui.css is the ancestor) */
+:root {
+  --background: #0b0e13;
+  --foreground: #dbe7ee;
+  --card: #121826;
+  --card-foreground: #dbe7ee;
+  --popover: #141b26;
+  --popover-foreground: #dbe7ee;
+  --primary: #7bd88f;
+  --primary-foreground: #0b0e13;
+  --secondary: #1a2330;
+  --secondary-foreground: #cfe0ea;
+  --muted: #1a2330;
+  --muted-foreground: #8aa0ae;
+  --accent: #1c2f3a;
+  --accent-foreground: #dbe7ee;
+  --destructive: #e5726d;
+  --border: rgba(140, 180, 200, 0.16);
+  --input: rgba(140, 180, 200, 0.22);
+  --ring: #69b7ff;
+  --radius: 0.875rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+}
+
+html, body {
+  height: 100%;
+  background:
+    radial-gradient(1200px 600px at 50% -100px, #131c26 0%, transparent 70%),
+    var(--background);
+  color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+}
+
+/* hairline glass card — the chrome signature, kept */
+.glass {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+}
+
+::selection { background: rgba(123, 216, 143, 0.25); }
